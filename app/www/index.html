@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raqam Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><b>|0|</b><span>رقم ستوديو</span></div>
+  <span id="engine" class="pill">المحرك بيتحمّل…</span>
+  <div class="grow"></div>
+  <button data-cmd="explorer" title="الملفات">☰</button>
+  <button class="icon" data-cmd="palette" title="الأوامر (Ctrl+K)">⌘</button>
+  <button class="icon" data-cmd="python" title="معاينة بايثون">Py</button>
+  <button id="stop" data-cmd="stop" hidden>■ إيقاف</button>
+  <button id="run" data-cmd="run">▶ تشغيل</button>
+</header>
+<nav id="tabs"></nav>
+<div id="find" hidden>
+  <input id="fq" placeholder="بحث"><input id="fr" placeholder="استبدال">
+  <button data-cmd="next">التالي</button><button data-cmd="replaceAll">استبدل الكل</button><button data-cmd="find">✕</button>
+</div>
+<main>
+  <aside id="explorer"><div><b id="rootName"></b><button data-cmd="newRootFile" title="ملف جديد">📄+</button><button data-cmd="newRootDir" title="مجلد جديد">📁+</button><button data-cmd="openFolder">فتح مجلد</button></div><div id="tree"></div></aside>
+  <section id="editor">
+    <div id="gutter"></div>
+    <div id="area">
+      <pre id="hl" aria-hidden="true"></pre>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
+    </div>
+  </section>
+  <aside id="side" hidden><h3>بايثون</h3><pre id="py"></pre></aside>
+</main>
+<div id="peek"><span id="pos"></span><code id="line"></code></div>
+<section id="console">
+  <div class="bar"><span>الناتج</span><small id="time"></small><div class="grow"></div><button data-cmd="clear">مسح</button><button data-cmd="toggleConsole">⇅</button></div>
+  <pre id="out"></pre>
+</section>
+<dialog id="dlg"><form method="dialog"><h3 id="dt"></h3><div id="db"></div><menu><button value="cancel">إلغاء</button><button value="ok" id="dok">تمام</button></menu></form></dialog>
+<input type="file" id="file" hidden accept=".rqm,.py,.txt">
+<script src="core.js"></script>
+<script src="fs.js"></script>
+<script src="explorer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

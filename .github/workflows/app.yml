@@ -1,0 +1,79 @@
+name: studio
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  PYODIDE: "0.26.4"
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, target: win}
+          - {os: ubuntu-latest, target: linux}
+          - {os: ubuntu-latest, target: android}
+          - {os: ubuntu-latest, target: web}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Bundle the Python engine (works offline)
+        run: |
+          curl -fsSL "https://github.com/pyodide/pyodide/releases/download/$PYODIDE/pyodide-core-$PYODIDE.tar.bz2" -o pyodide.tar.bz2
+          tar -xjf pyodide.tar.bz2 -C www
+          rm pyodide.tar.bz2
+          if [ -f ../raqam.py ]; then cp ../raqam.py www/raqam.py; fi
+
+      - name: Desktop installer
+        if: matrix.target == 'win' || matrix.target == 'linux'
+        run: |
+          npm install --save-dev electron@37 electron-builder@26
+          npx electron-builder --${{ matrix.target }} --publish never
+          mkdir out
+          cp dist/*.${{ matrix.target == 'win' && 'exe' || 'deb' }} out/
+
+      - name: Web build
+        if: matrix.target == 'web'
+        run: mkdir out && (cd www && zip -qr ../out/RaqamStudio-web.zip .)
+
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with: {distribution: temurin, java-version: 21}
+      - uses: actions/cache@v4
+        if: matrix.target == 'android'
+        with: {path: ~/.android/debug.keystore, key: raqam-debug-key}
+      - name: Android APK
+        if: matrix.target == 'android'
+        run: |
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/share@7
+          npm install --save-dev @capacitor/cli@7 @capacitor/assets@3
+          npx cap add android
+          cp android-plugin/*.java android/app/src/main/java/io/github/raqam/studio/
+          cp assets/icon.png assets/icon-only.png
+          npx capacitor-assets generate --android
+          npx cap sync android
+          (cd android && chmod +x gradlew && ./gradlew assembleDebug)
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/RaqamStudio.apk
+
+      - uses: actions/upload-artifact@v4
+        with: {name: "studio-${{ matrix.target }}", path: app/out/*}
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: out, merge-multiple: true}
+      - run: gh release create "studio-v1.0.$GITHUB_RUN_NUMBER" out/* --repo "$GITHUB_REPOSITORY" --latest=false --title "Raqam Studio 1.0.$GITHUB_RUN_NUMBER" --notes "APK, Windows installer, Linux deb, web zip"
+        env:
+          GH_TOKEN: ${{ github.token }}

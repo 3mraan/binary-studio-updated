@@ -1,0 +1,18 @@
+{
+  "name": "raqam-studio",
+  "productName": "Raqam Studio",
+  "version": "1.0.0",
+  "description": "Code editor for the Raqam language",
+  "author": {"name": "3mraan", "email": "3mraan@users.noreply.github.com"},
+  "homepage": "https://github.com/3mraan/raqam-github",
+  "main": "electron/main.js",
+  "build": {
+    "appId": "io.github.raqam.studio",
+    "files": ["electron/**", "www/**"],
+    "icon": "assets/icon.png",
+    "win": {"target": "nsis"},
+    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true},
+    "linux": {"target": "deb", "category": "Development"},
+    "artifactName": "RaqamStudio-${os}-${arch}.${ext}"
+  }
+}
